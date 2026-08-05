@@ -1,0 +1,16 @@
+# Stop the browser serving yesterday's page.
+#
+# HTML and JSON are revalidated every time, so a deploy is visible on the next
+# load rather than after a hard refresh that phones do not reliably honour.
+/*
+  Cache-Control: no-cache, must-revalidate
+
+/*.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/*.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
+# the logo is one file and it never changes
+/assets/*
+  Cache-Control: public, max-age=604800

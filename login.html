@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hirth Group — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02060b;--cy:#27e3ff;--cyd:#0d4f60;--line:#10465a;--gold:#e9c977;
+ --txt:#cfeef6;--dim:#6aa1b0;--red:#ff5d72;--grn:#3ce6a6;
+ --d:'Orbitron',sans-serif;--m:'Share Tech Mono',monospace;--b:'Rajdhani',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(135% 135% at 50% -15%,#04101b 0%,#020810 55%,#00030a 100%);
+ color:var(--txt);font-family:var(--b);display:flex;align-items:center;justify-content:center;
+ padding:24px;-webkit-font-smoothing:antialiased;letter-spacing:.3px}
+/* A faint grid behind everything, so this reads as the front door of a
+   system rather than a generic form. */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+ background-image:linear-gradient(rgba(39,227,255,.045) 1px,transparent 1px),
+                  linear-gradient(90deg,rgba(39,227,255,.045) 1px,transparent 1px);
+ background-size:64px 64px}
+.wrap{width:432px;max-width:100%;position:relative;z-index:1}
+.logo{display:flex;justify-content:center;margin-bottom:18px}
+.word{text-align:center;font-family:var(--d);font-size:19px;letter-spacing:7px;font-weight:700}
+.word em{font-style:normal;color:var(--gold)}
+.os{text-align:center;font-family:var(--m);font-size:10px;letter-spacing:3px;color:var(--dim);margin-top:9px;margin-bottom:30px}
+.box{padding:30px 30px 26px;background:linear-gradient(180deg,rgba(7,24,36,.97),rgba(4,15,24,.98));
+ border:1px solid rgba(39,227,255,.4);
+ clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
+ box-shadow:0 0 70px rgba(39,227,255,.16)}
+.box.deny{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}60%{transform:translateX(7px)}}
+.in{width:100%;padding:13px 14px;margin-bottom:10px;background:rgba(3,14,22,.85);
+ border:1px solid var(--line);color:var(--txt);font-family:var(--m);font-size:13px;letter-spacing:2px;outline:none}
+.in:focus{border-color:var(--cy);box-shadow:0 0 0 1px rgba(39,227,255,.25)}
+.in::placeholder{color:#3f6a78}
+.btn{width:100%;margin-top:4px;padding:14px;background:linear-gradient(180deg,rgba(39,227,255,.2),rgba(39,227,255,.06));
+ border:1px solid var(--cy);color:#eafdff;font-family:var(--d);font-size:12px;letter-spacing:4px;cursor:pointer;transition:.15s}
+.btn:hover{background:rgba(39,227,255,.3)}
+.btn[disabled]{opacity:.5;cursor:default}
+.err{margin-top:14px;min-height:17px;text-align:center;font-family:var(--m);font-size:10.5px;
+ letter-spacing:1.6px;color:var(--red);opacity:0;transition:.2s}
+.err.on{opacity:1}
+.foot{text-align:center;margin-top:24px;font-family:var(--m);font-size:9.5px;letter-spacing:2.5px;color:#31606e}
+.foot b{color:var(--dim);font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="logo">
+  <!-- The Hirth mark: two towers and the crossbar between them, which is also
+       an H. -->
+  <img src="assets/hirth-logo.png" alt="The Hirth Group" style="width:190px;height:auto;display:block">
+ </div>
+ <div class="os" style="margin-top:22px">PRIVATE SYSTEM</div>
+
+ <div class="box" id="box">
+  <input id="u" class="in" placeholder="USERNAME" autocomplete="username" spellcheck="false">
+  <input id="p" class="in" type="password" placeholder="PASSWORD" autocomplete="current-password">
+  <button id="go" class="btn" type="button">SIGN IN</button>
+  <div class="err" id="err"></div>
+ </div>
+
+ <div class="foot">THE HIRTH GROUP · AUTHORIZED PERSONNEL ONLY<br><b>THREE NAMES, THREE PASSWORDS, NOTHING SHARED</b></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i);};
+
+/* Where to land afterwards. Only ever a path on this site — never somewhere
+   a link could have pointed at, which is how an open redirect happens. */
+function nextPath(){
+ var n="";
+ try{n=new URLSearchParams(location.search).get("next")||"";}catch(e){}
+ if(!/^\/[A-Za-z0-9._~\/-]*$/.test(n)||n.indexOf("//")===0)return "/";
+ /* Coming back to the login page is not a destination. Both spellings, since
+    Pages serves this file at /login and at /login.html. */
+ var bare=n.replace(/\/$/,"").replace(/\.html$/,"").toLowerCase();
+ if(bare===""||bare==="/login")return "/";
+ return n;
+}
+function fail(msg){
+ var e=$("err");e.textContent=(msg||"THAT DID NOT WORK").toUpperCase();e.classList.add("on");
+ var b=$("box");b.classList.remove("deny");void b.offsetWidth;b.classList.add("deny");
+}
+function land(){location.href=nextPath();}
+
+function send(body){
+ $("go").disabled=true;
+ return fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},
+   credentials:"same-origin",body:JSON.stringify(body)})
+ /* Read the body as text first. A worker that ran out of CPU, a bad deploy or
+    an HTML error page all threw on JSON.parse and reported themselves as
+    "cannot reach the server", which is the one thing they were not. */
+ .then(function(r){return r.text().then(function(t){return {ok:r.ok,status:r.status,text:t};});})
+ .then(function(res){
+   $("go").disabled=false;
+   var d=null; try{d=JSON.parse(res.text);}catch(e){}
+   if(res.ok&&d&&d.ok){
+     /* Mark this tab. Every Hirth page checks for it before it will show
+        anything, so the cookie alone opens nothing in a tab that did not
+        sign in. */
+     try{sessionStorage.setItem("hirth_tab","1");}catch(e){}
+     land();return;}
+   if(d&&d.error){fail(d.error);return;}
+   fail("server error "+res.status+(res.text?" — "+res.text.replace(/<[^>]*>/g,"").trim().slice(0,60):""));
+ })
+ .catch(function(e){$("go").disabled=false;
+   fail("no answer from the server"+(e&&e.message?" ("+e.message.slice(0,40)+")":""));});
+}
+
+$("go").onclick=function(){
+ var u=($("u").value||"").trim(), p=$("p").value||"";
+ if(!u||!p){fail("username and password");return;}
+ send({user:u,password:p});
+};
+["u","p"].forEach(function(id,i){
+ $(id).addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  if(i===0){$("p").focus();}else{$("go").click();}
+ });
+});
+
+/* This page never forwards anybody on. Reaching it means signing in. */
+try{sessionStorage.removeItem("hirth_tab");}catch(e){}
+})();
+</script>
+</body>
+</html>

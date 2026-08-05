@@ -1,0 +1,10 @@
+# Cloudflare Pages configuration for The Hirth Group.
+#
+# pages_build_output_dir is "." because this project serves the repository root:
+# index.html (the launcher), the four tools beside it, the JSON the analytics
+# page reads, and the functions/ directory holding the password gate and the
+# news endpoint. There is no build step.
+
+name = "hirth-group"
+compatibility_date = "2024-09-01"
+pages_build_output_dir = "."
