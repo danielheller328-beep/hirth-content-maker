@@ -1,453 +1,308 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Hirth Group</title>
-<link rel="icon" href="assets/hirth-logo.png">
+<title>Content Maker — The Hirth Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-
 :root{
   --bg:#0A1521;--panel:#10243A;--panel2:#0D1B2A;--line:#244465;--line-soft:#1B3350;
   --slate:#5E7891;--slate-lt:#8FB0D0;--slate-br:#B4CFE8;--text:#EAF1F8;--muted:#94A8BD;--dim:#67809A;
-  --gold:#D4AF66;--gold-lt:#EAD9A8;--gold-line:#7a6a3f;--occ:#6FCF97;--vac:#E8836B;--notice:#E5B567;
-  --serif:'Cormorant Garamond','Fraunces',Georgia,'Times New Roman',serif;
+  --gold:#D4AF66;--gold-lt:#EAD9A8;--occ:#6FCF97;
+  --accent:#C79BE0;--accent-dim:#8E6BA6;
+  --serif:'Cormorant Garamond',Georgia,serif;
   --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-/* [hidden] is a user-agent rule and .app sets display:flex, which beats it.
-   Anything carrying the attribute would stay on screen without this line. */
-[hidden]{display:none!important}
-
-/* 1. A LIVING BACKGROUND. Two slow drifting fields of light and a city line
-      that breathes, all on transform and opacity so it costs the GPU almost
-      nothing and never touches layout. Anybody who has asked their machine
-      for less motion gets none of it. */
-.sky{position:fixed;inset:-20vh -20vw;z-index:0;pointer-events:none;overflow:hidden}
-.sky i{position:absolute;display:block;border-radius:50%;filter:blur(70px);opacity:.5}
-.sky .a{width:62vw;height:62vw;left:44%;top:-26%;background:radial-gradient(circle,rgba(58,110,164,.55),transparent 62%);animation:drift1 34s ease-in-out infinite}
-.sky .b{width:52vw;height:52vw;left:-14%;top:44%;background:radial-gradient(circle,rgba(70,104,148,.34),transparent 62%);animation:drift2 44s ease-in-out infinite}
-.sky .c{width:38vw;height:38vw;left:18%;top:-12%;background:radial-gradient(circle,var(--accent-glow,rgba(109,191,214,.26)),transparent 64%);animation:drift3 39s ease-in-out infinite}
-@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-7vw,6vh,0) scale(1.14)}}
-@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.05)}50%{transform:translate3d(9vw,-7vh,0) scale(.92)}}
-@keyframes drift3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(6vw,9vh,0)}}
-.sky svg{position:absolute;left:0;right:0;bottom:12vh;width:100%;height:34vh;opacity:.16;
-  animation:breathe 20s ease-in-out infinite}
-@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-.sky .beam{position:absolute;top:-30%;left:-40%;width:38%;height:180%;border-radius:0;filter:blur(38px);
-  background:linear-gradient(100deg,transparent,rgba(180,207,232,.055),transparent);
-  animation:sweep 40s linear infinite;opacity:1}
-@keyframes sweep{0%{transform:translateX(0) rotate(9deg)}100%{transform:translateX(340%) rotate(9deg)}}
-.launcher{position:relative;z-index:1}
-
-/* 2. THE TILES. Quiet by default, so the eye goes to the words. Flat, no sheen
-      crossing them, no glow ring. Each one carries its own colour as a thin
-      edge and a faint wash, and moves only when touched. */
-.app-ic{position:relative;width:56px;height:56px;border-radius:14px;
-  border:1px solid var(--tc,rgba(143,176,208,.28));
-  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.18));
-  box-shadow:none;
-  transition:transform .22s cubic-bezier(.2,.8,.3,1),border-color .22s,background .22s}
-.app-ic svg{position:relative;transition:transform .22s cubic-bezier(.2,.8,.3,1)}
-.app:hover .app-ic{transform:translateY(-2px);
-  border-color:var(--tc,var(--slate));
-  background:linear-gradient(180deg,var(--tw,rgba(143,176,208,.12)),rgba(0,0,0,.18))}
-.app:hover .app-ic svg{transform:scale(1.06)}
-.app:hover,.app:focus-visible{border-color:var(--accent,var(--slate))}
-
-/* 3. PRESSING A TOOL TAKES YOU THERE. The chosen card lifts and fills toward
-      you while everything else falls back and dims, then the page hands over.
-      It reads as going somewhere rather than a page being replaced. */
-.launcher,.apps,.app{will-change:transform}
-body.leaving .app:not(.going){transform:translateY(14px) scale(.965);opacity:.18;
-  filter:blur(3px);transition:all .42s cubic-bezier(.4,0,.2,1)}
-body.leaving .lhead,body.leaving .hero,body.leaving .lfoot{opacity:.12;transform:translateY(10px);
-  transition:all .42s cubic-bezier(.4,0,.2,1)}
-.app.going{transform:translateY(-10px) scale(1.045)!important;opacity:1!important;filter:none!important;
-  border-color:var(--accent,var(--gold))!important;
-  box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px var(--accent,var(--gold))!important;
-  transition:all .42s cubic-bezier(.34,1.2,.5,1)!important;z-index:5}
-.app.going .app-ic{transform:scale(1.25) rotate(0)!important}
-/* A plain dark veil. Every tool opens the same way: the card comes forward,
-   the room goes dark, the page arrives. No colour, no bloom, no flash. Faster
-   than the card, so it is fully closed before the page hands over. */
-#wipe{position:fixed;inset:0;z-index:400;pointer-events:none;opacity:0;
-  background:#0A1521;
-  transition:opacity .3s ease}
-body.leaving #wipe{opacity:1}
-@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.launcher{animation:pageIn .5s cubic-bezier(.2,.7,.3,1) both}
-
-/* 4. THE FOUR SYSTEMS, marked in the header, so you can see at a glance what
-      this suite holds without reading a single card. */
-.marks{display:flex;align-items:center;gap:7px;margin-left:12px;flex:none}
-.mark{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;
-  border:1px solid var(--mc);background:color-mix(in srgb,var(--mc) 12%,transparent);
-  animation:markIn .6s cubic-bezier(.2,.9,.3,1.2) both}
-.mark:nth-child(2){animation-delay:.07s}.mark:nth-child(3){animation-delay:.14s}
-.mark:nth-child(4){animation-delay:.21s}.mark:nth-child(5){animation-delay:.28s}
-@keyframes markIn{from{opacity:0;transform:translateY(-8px) scale(.8)}to{opacity:1;transform:none}}
-.mark span{font:700 11px/1 var(--sans);letter-spacing:.03em;color:var(--mc)}
-.mark:hover{filter:brightness(1.25)}
-@media(max-width:820px){.marks{display:none}}
-.accentline{height:1px;width:190px;border-radius:1px;margin-top:20px;
-  background:linear-gradient(90deg,var(--accent,var(--slate)),transparent);opacity:.55}
-
-@media (prefers-reduced-motion:reduce){
-  .sky i,.sky svg,.sky .beam,.mark,.launcher{animation:none!important}
-  .app-ic,.app-ic svg{transition:none!important}
-  body.leaving .app:not(.going),.app.going,#wipe{transition:none!important}
-}
-
-.launcher{min-height:100vh;font-family:var(--sans);color:var(--text);
-  background:var(--bg);
+body{background:var(--bg);color:var(--text);font-family:var(--sans);
   background-image:radial-gradient(1100px 620px at 78% -10%,rgba(48,86,128,.30),transparent 60%);
-  padding:clamp(28px,6vw,64px) clamp(18px,5vw,40px) 60px;display:flex;flex-direction:column;align-items:center}
-.wrap{width:100%;max-width:1000px;margin:0 auto}
+  padding:54px 18px 80px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1000px;margin:0 auto}
 
-.lhead{display:flex;align-items:center;gap:14px;padding-bottom:26px;border-bottom:1px solid var(--line-soft);margin-bottom:clamp(30px,6vw,56px)}
-.emblem{flex:none;line-height:0}
-/* The real mark, not a drawing of one. Sized by height so the wordmark keeps
-   its proportions, and inverted-safe: the logo is blue and grey on white, so it
-   sits on a small light plate rather than fighting the dark header. */
-.emblem img{display:block;height:34px;width:auto;padding:5px 8px;border-radius:8px;
-  background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-.bt .word{font-weight:700;letter-spacing:.16em;font-size:14px;color:var(--slate-br)}
-.bt .tag{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--gold);letter-spacing:.02em;margin-top:1px}
-.whoami{margin-left:14px;display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border:1px solid var(--line-soft);border-radius:999px;background:rgba(16,36,58,.5)}
-.whoami .wa-name{font-weight:700;font-size:11px;letter-spacing:.09em;color:var(--slate-br);text-transform:uppercase}
-.whoami .wa-sees{font-size:11px;color:var(--dim);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.whoami .wa-out{border:1px solid var(--line);background:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:9.5px;letter-spacing:.12em;padding:5px 11px;border-radius:999px;cursor:pointer}
-.whoami .wa-out:hover{color:var(--gold);border-color:var(--gold-line)}
-@media(max-width:760px){.whoami .wa-sees{display:none}}
-/* On a phone the name, the brand and the sign-out chip do not fit on one line,
-   and the chip was hanging a few pixels off the right edge and dragging the
-   whole page sideways with it. Let the header wrap instead. */
-@media(max-width:560px){
-  .lhead{flex-wrap:wrap;row-gap:12px}
-  .bt .word{font-size:12.5px;letter-spacing:.10em}
-  .whoami{margin-left:auto}
-}
-.statuspill{white-space:nowrap;margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border:1px solid rgba(111,207,151,.35);background:rgba(111,207,151,.10);border-radius:999px;color:var(--occ);font-weight:600;letter-spacing:.10em;text-transform:uppercase;font-size:10px}
-.statuspill .dot{width:7px;height:7px;border-radius:50%;background:var(--occ);box-shadow:0 0 10px 1px rgba(111,207,151,.6)}
-@media(max-width:560px){.statuspill{display:none}}
+h1{font-family:var(--serif);font-size:clamp(38px,7vw,62px);line-height:1.02;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);font-size:15px;margin-top:12px;max-width:62ch;line-height:1.6}
+.rule{height:1px;background:var(--line-soft);margin:30px 0 24px}
 
-.hero{margin-bottom:clamp(26px,5vw,44px)}
-.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,7vw,64px);line-height:1.02;letter-spacing:.005em;text-wrap:balance}
-.hero h1 .amp{color:var(--gold)}
-.hero .sub{color:var(--muted);font-size:clamp(14px,2.4vw,16px);margin-top:12px;max-width:52ch}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+  border:1px solid rgba(199,155,224,.35);background:rgba(199,155,224,.10);color:#E0C4F0;
+  font-weight:600;letter-spacing:.10em;text-transform:uppercase;font-size:10px;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.when{color:var(--dim);font-size:12px;letter-spacing:.04em}
+.btn{border:1px solid var(--line);background:rgba(16,36,58,.5);color:var(--muted);
+  font:600 10px/1 var(--sans);letter-spacing:.14em;padding:11px 16px;border-radius:999px;cursor:pointer;transition:.15s}
+.btn:hover{color:var(--accent);border-color:var(--accent-dim)}
+.btn.go{border-color:var(--accent);color:#F0E4F8;background:linear-gradient(180deg,rgba(199,155,224,.22),rgba(199,155,224,.07))}
+.btn.go:hover{background:rgba(199,155,224,.3)}
+.spacer{margin-left:auto}
 
-.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:clamp(16px,2.4vw,20px)}
-@media(max-width:700px){.apps{grid-template-columns:1fr}}
+.posts{display:grid;gap:14px}
+.post{border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(19,49,80,.42),rgba(13,27,42,.58))}
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 18px;border-bottom:1px solid var(--line-soft)}
+.pday{font:700 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.pdate{font-size:12px;color:var(--dim);letter-spacing:.04em}
+.ptype{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate-lt);border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.pbody{padding:18px}
+.phook{font-family:var(--serif);font-size:clamp(20px,2.6vw,25px);line-height:1.2;font-weight:700;margin-bottom:10px}
+.pcopy{width:100%;border:1px solid var(--line);border-radius:11px;background:rgba(10,22,33,.7);
+  color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.65;padding:13px 14px;
+  min-height:118px;resize:vertical;outline:none}
+.pcopy:focus{border-color:var(--accent);box-shadow:0 0 0 1px rgba(199,155,224,.25)}
+.pcopy{overflow:hidden}
+.ptags{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;color:var(--slate-lt);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.pcopybtn{margin-left:auto;border:1px solid var(--line);background:none;color:var(--muted);
+  font:600 9.5px/1 var(--sans);letter-spacing:.14em;padding:8px 13px;border-radius:999px;cursor:pointer}
+.pcopybtn:hover{color:var(--accent);border-color:var(--accent-dim)}
+.pcopybtn.done{color:var(--occ);border-color:rgba(111,207,151,.5)}
 
-.app{position:relative;display:flex;flex-direction:column;gap:16px;text-decoration:none;color:inherit;
-  border:1px solid var(--line-soft);border-radius:20px;
-  background:linear-gradient(180deg,rgba(19,49,80,.55),rgba(13,27,42,.6));
-  padding:clamp(22px,3vw,30px);min-height:260px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.app:hover,.app:focus-visible{transform:translateY(-4px);border-color:var(--slate);
-  box-shadow:0 18px 44px -22px rgba(0,0,0,.75),0 0 0 1px rgba(143,176,208,.12);outline:none}
-.app:focus-visible{border-color:var(--gold)}
+.note{border:1px solid rgba(212,175,102,.3);background:rgba(212,175,102,.07);border-radius:14px;
+  padding:15px 18px;color:var(--gold-lt);font-size:13px;line-height:1.6;margin-bottom:24px}
+.note b{font-weight:700}
 
-.app-ic{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;
-  border:1px solid var(--line);background:rgba(10,22,33,.6)}
-/* One colour per system, held at the edge rather than thrown around it. */
-.app-ic.om  {--tc:rgba(109,191,214,.46);--tw:rgba(109,191,214,.13)}
-.app-ic.sys {--tc:rgba(143,176,208,.46);--tw:rgba(143,176,208,.13)}
-.app-ic.cont{--tc:rgba(199,155,224,.44);--tw:rgba(199,155,224,.12)}
-.app-ic.anly{--tc:rgba(111,207,151,.46);--tw:rgba(111,207,151,.13)}
-
-.app-name{font-family:var(--serif);font-weight:700;font-size:clamp(24px,3.4vw,30px);line-height:1.05}
-.app-desc{color:var(--muted);font-size:14px;line-height:1.55;margin-top:8px;max-width:40ch}
-.chip{font-size:11px;font-weight:600;letter-spacing:.04em;padding:5px 11px;border-radius:999px;
-  border:1px solid var(--line);background:rgba(143,176,208,.06);color:var(--slate-lt)}
-.chip.occ{border-color:rgba(111,207,151,.35);background:rgba(111,207,151,.10);color:var(--occ)}
-.chip.gold{border-color:var(--gold-line);background:rgba(212,175,102,.10);color:var(--gold-lt)}
-
-.app-open{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--slate-br)}
-.app:hover .app-open,.app:focus-visible .app-open{color:var(--gold-lt)}
-.app-open .ar{font-size:16px;transition:transform .18s ease}
-.app:hover .app-open .ar{transform:translateX(4px)}
-
-.lfoot{margin-top:clamp(34px,6vw,52px);color:var(--dim);font-size:11.5px;letter-spacing:.10em;text-transform:uppercase;text-align:center}
-.lfoot .fmark{display:inline-flex;align-items:center;gap:8px}
-
+#goHome{position:fixed;left:14px;top:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;
+ padding:9px 15px 9px 12px;border-radius:999px;text-decoration:none;
+ background:rgba(3,12,20,.82);border:1px solid rgba(120,170,200,.34);
+ color:#cfe6f4;font:600 11px/1 var(--sans);letter-spacing:.16em;
+ box-shadow:0 4px 18px rgba(0,0,0,.45);transition:.15s;white-space:nowrap}
+#goHome:hover{color:#fff;border-color:rgba(233,201,119,.75)}
+@media(max-width:820px){#goHome .lbl{display:none}}
+@media print{#goHome,.bar,.note,.pcopybtn{display:none!important}body{background:#fff;color:#111;padding:0}
+ .post{border-color:#ccc;background:#fff}.pcopy{border:0;background:#fff;color:#111}}
+.foot{margin-top:38px;color:var(--dim);font-size:11.5px;letter-spacing:.08em;text-align:center;line-height:1.7}
 </style>
 <style>
-#door{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
- padding:24px;-webkit-font-smoothing:antialiased;letter-spacing:.3px;overflow:auto}
-#door.gone{opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
-
-#door{--bg:#02060b;--cy:#27e3ff;--cyd:#0d4f60;--line:#10465a;--gold:#e9c977;
- --txt:#cfeef6;--dim:#6aa1b0;--red:#ff5d72;--grn:#3ce6a6;
- --d:'Orbitron',sans-serif;--m:'Share Tech Mono',monospace;--b:'Rajdhani',sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-
-#door{background:radial-gradient(135% 135% at 50% -15%,#04101b 0%,#020810 55%,#00030a 100%);
- color:var(--txt);font-family:var(--b);display:flex;align-items:center;justify-content:center;
- padding:24px;-webkit-font-smoothing:antialiased;letter-spacing:.3px}
-/* A faint grid behind everything, so this reads as the front door of a
-   system rather than a generic form. */
-#door::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
- background-image:linear-gradient(rgba(39,227,255,.045) 1px,transparent 1px),
-                  linear-gradient(90deg,rgba(39,227,255,.045) 1px,transparent 1px);
- background-size:64px 64px}
-#door .wrap{width:432px;max-width:100%;position:relative;z-index:1}
-#door .logo{display:flex;justify-content:center;margin-bottom:18px}
-#door .word{text-align:center;font-family:var(--d);font-size:19px;letter-spacing:7px;font-weight:700}
-#door .word em{font-style:normal;color:var(--gold)}
-#door .os{text-align:center;font-family:var(--m);font-size:10px;letter-spacing:3px;color:var(--dim);margin-top:9px;margin-bottom:30px}
-#door .box{padding:30px 30px 26px;background:linear-gradient(180deg,rgba(7,24,36,.97),rgba(4,15,24,.98));
- border:1px solid rgba(39,227,255,.4);
- clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
- box-shadow:0 0 70px rgba(39,227,255,.16)}
-#door .box.deny{animation:shake .4s}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}60%{transform:translateX(7px)}}
-#door .in{width:100%;padding:13px 14px;margin-bottom:10px;background:rgba(3,14,22,.85);
- border:1px solid var(--line);color:var(--txt);font-family:var(--m);font-size:13px;letter-spacing:2px;outline:none}
-#door .in:focus{border-color:var(--cy);box-shadow:0 0 0 1px rgba(39,227,255,.25)}
-#door .in::placeholder{color:#3f6a78}
-#door .btn{width:100%;margin-top:4px;padding:14px;background:linear-gradient(180deg,rgba(39,227,255,.2),rgba(39,227,255,.06));
- border:1px solid var(--cy);color:#eafdff;font-family:var(--d);font-size:12px;letter-spacing:4px;cursor:pointer;transition:.15s}
-#door .btn:hover{background:rgba(39,227,255,.3)}
-#door .btn[disabled]{opacity:.5;cursor:default}
-#door .err{margin-top:14px;min-height:17px;text-align:center;font-family:var(--m);font-size:10.5px;
- letter-spacing:1.6px;color:var(--red);opacity:0;transition:.2s}
-#door .err.on{opacity:1}
-#door .foot{text-align:center;margin-top:24px;font-family:var(--m);font-size:9.5px;letter-spacing:2.5px;color:#31606e}
-#door .foot b{color:var(--dim);font-weight:400}
-
-#homeView{display:none}
-#homeView.on{display:block}
+/* The cinematic open every Hirth tool shares. */
+.ws-intro{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;cursor:pointer;
+ background:radial-gradient(1000px 640px at 50% 62%,#0E1B28,#060C13 72%);
+ animation:wsiLift .6s cubic-bezier(.65,0,.35,1) 1.8s both}
+@keyframes wsiLift{to{opacity:0;visibility:hidden}}
+.wsi-stage{display:flex;flex-direction:column;align-items:center}
+.wsi-logo{width:min(300px,62vw);height:auto;display:block;background:#fff;padding:14px 20px;border-radius:14px;
+ box-shadow:0 24px 60px rgba(0,0,0,.6);animation:wsiZoom 2.4s cubic-bezier(.22,1,.36,1) both}
+@keyframes wsiZoom{0%{transform:scale(.6)}62%{transform:scale(1)}100%{transform:scale(1.22)}}
+.wsi-rule{width:0;height:1px;margin:18px 0 14px;background:linear-gradient(90deg,transparent,#D9AE5F,transparent);animation:wsiRule .7s .95s cubic-bezier(.22,1,.36,1) both}
+@keyframes wsiRule{to{width:min(260px,52vw)}}
+.wsi-sub{font-family:'Fraunces','Cormorant Garamond',Georgia,serif;font-style:italic;font-size:14.5px;color:#D9AE5F;letter-spacing:.14em;opacity:0;animation:wsiFade .55s 1.15s both}
+@keyframes wsiFade{to{opacity:1}}
+.wsi-skip{opacity:0!important;visibility:hidden!important;transition:opacity .28s}
+@media (prefers-reduced-motion:reduce){.ws-intro{display:none}}
+@media print{.ws-intro{display:none}}
 </style>
+</head>
+<body>
+<div class="ws-intro" id="wsIntro" role="presentation" aria-hidden="true">
+ <div class="wsi-stage">
+  <img class="wsi-logo" src="assets/hirth-logo.png" alt="The Hirth Group">
+  <div class="wsi-rule"></div>
+  <div class="wsi-sub">Content Desk &middot; Seven Posts a Week</div>
+ </div>
+</div>
+<script>(function(){var o=document.getElementById('wsIntro');if(!o)return;var done=false;
+function fin(){if(done)return;done=true;o.classList.add('wsi-skip');
+ setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},380);}
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(o.parentNode)o.parentNode.removeChild(o); return;}
+o.addEventListener('click',fin);
+o.addEventListener('animationend',function(e){if(e.animationName==='wsiLift')fin();});
+setTimeout(fin,2700);})();</script>
 
-<div id="door">
+<a id="goHome" href="https://claude.ai/design/p/f66aba7a-183a-4a3f-8a12-4341a6366ff2?file=hirthgroup-site%2Findex.html&via=share" target="_blank" rel="noopener" title="Edit the website">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"></path><path d="M14.5 6.5 17.5 9.5"></path></svg>
+ <span class="lbl">EDIT THE WEBSITE</span>
+</a>
 
 <div class="wrap">
- <div class="logo">
-  <!-- The Hirth mark: two towers and the crossbar between them, which is also
-       an H. -->
-  <img src="assets/hirth-logo.png" alt="The Hirth Group" style="width:190px;height:auto;display:block">
- </div>
- <div class="os" style="margin-top:22px">PRIVATE SYSTEM</div>
 
- <div class="box" id="box">
-  <input id="u" class="in" placeholder="USERNAME" autocomplete="username" spellcheck="false">
-  <input id="p" class="in" type="password" placeholder="PASSWORD" autocomplete="current-password">
-  <button id="go" class="btn" type="button">SIGN IN</button>
-  <div class="err" id="err"></div>
- </div>
+  <h1>Content <em>Maker</em></h1>
+  <p class="sub">Seven posts, drafted and dated, one a day. A new set lands every Monday at 7am &mdash;
+  it turns itself over, without anybody having to remember.</p>
 
- <div class="foot">THE HIRTH GROUP · AUTHORIZED PERSONNEL ONLY<br><b>THREE NAMES, THREE PASSWORDS, NOTHING SHARED</b></div>
-</div>
+  <div class="rule"></div>
 
-
-</div>
-
-<div id="homeView">
-
-<div class="sky" aria-hidden="true">
-  <i class="a"></i><i class="b"></i><i class="c"></i><span class="beam"></span>
-  <svg viewBox="0 0 1440 300" preserveAspectRatio="none">
-    <path fill="#8FB0CE" d="M0 300V186h48v-34h34v34h40v-62h52v62h38v-96h62v96h44v-48h40v48h50v-124h58v124h46v-70h44v70h54v-152h60v152h48v-40h42v40h56v-108h56v108h50v-64h46v64h58v-140h62v140h44v-52h44v52h48V300z"/>
-  </svg>
-</div>
-<div id="wipe" aria-hidden="true"></div>
-<div class="launcher"><div class="wrap">
-
-  <header class="lhead">
-    <span class="emblem"><img src="assets/hirth-logo.png" alt="The Hirth Group" width="46" height="26"></span>
-    <div class="bt"><div class="word">THE&nbsp;HIRTH&nbsp;GROUP</div><div class="tag">Operations Suite</div></div>
-    <div class="statuspill" id="statPill"><span class="dot"></span><span id="statTxt">4 systems · live</span></div>
-    <!-- Who you are and how to stop being them. Landing here without being asked
-         for a password is the session doing its job, not the gate being open,
-         and there is no way to tell those apart by looking. -->
-    <div class="marks" id="marks" aria-hidden="true">
-      <span class="mark" style="--mc:#6DBFD6" title="OM Maker"><span>OM</span></span>
-      <span class="mark" style="--mc:#8FB0CE" title="HIRTH AI"><span>AI</span></span>
-      <span class="mark" style="--mc:#C79BE0" title="Content Maker"><span>CM</span></span>
-      <span class="mark" style="--mc:#6FCF97" title="Hirth Analytics"><span>AN</span></span>
-    </div>
-    <div class="whoami" id="whoami" hidden>
-      <span class="wa-name" id="waName"></span>
-      <span class="wa-sees" id="waSees"></span>
-      <button class="wa-out" id="waOut" type="button">SIGN OUT</button>
-    </div>
-  </header>
-
-  <div class="hero">
-    <h1>The Hirth <span class="amp">Group</span></h1>
-    <p class="sub">Your tools, in one place. Pick one to open it.</p>
+  <div class="bar">
+    <span class="pill"><span class="dot"></span><span id="cycleLab">cycle</span></span>
+    <span class="when" id="nextLab"></span>
+    <button class="btn spacer" id="reroll" type="button">DIFFERENT ANGLES</button>
+    <button class="btn" id="copyAll" type="button">COPY ALL</button>
+    <button class="btn go" id="printBtn" type="button">PRINT / PDF</button>
   </div>
 
-  <div class="apps">
-
-    <a class="app" href="om-maker.html">
-      <div class="app-ic om"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="6" width="19" height="28" rx="2.5" fill="none" stroke="#6DBFD6" stroke-width="1.7"/><line x1="12.5" y1="13" x2="22.5" y2="13" stroke="#8FB0CE" stroke-width="1.6" stroke-linecap="round"/><line x1="12.5" y1="18" x2="22.5" y2="18" stroke="#8FB0CE" stroke-width="1.6" stroke-linecap="round"/><line x1="12.5" y1="23" x2="18.5" y2="23" stroke="#8FB0CE" stroke-width="1.6" stroke-linecap="round"/><rect x="28" y="18" width="5" height="16" fill="#D4AF66"/></svg></div>
-      <div class="app-body">
-        <div class="app-name">OM Maker</div>
-        <div class="app-desc">Build an offering memorandum from a property — cover, the numbers, comps and the story, assembled in one pass.</div>
-      </div>
-      <div class="app-open">Open OM Maker <span class="ar">&#8594;</span></div>
-    </a>
-
-    <a class="app" href="content-maker.html">
-      <div class="app-ic cont"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="8" width="26" height="24" rx="3" fill="none" stroke="#C79BE0" stroke-width="1.7"/><line x1="7" y1="15" x2="33" y2="15" stroke="#C79BE0" stroke-width="1.7"/><circle cx="13" cy="11.5" r="1.3" fill="#C79BE0"/><line x1="12" y1="21" x2="28" y2="21" stroke="#8FB0CE" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="26" x2="22" y2="26" stroke="#8FB0CE" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-      <div class="app-body">
-        <div class="app-name">Content Maker</div>
-        <div class="app-desc">Seven posts, drafted and dated, one a day. A new set lands every Monday at 7am &mdash; it turns itself over.</div>
-      </div>
-      <div class="app-open">Open Content Maker <span class="ar">&#8594;</span></div>
-    </a>
-
-    <a class="app" href="system.html">
-      <div class="app-ic sys"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#6DBFD6" stroke-width="1.5" opacity=".45"/><circle cx="20" cy="20" r="9.5" fill="none" stroke="#8FB0CE" stroke-width="1.6"/><circle cx="20" cy="20" r="3" fill="#6DBFD6"/><line x1="20" y1="20" x2="31.5" y2="11.5" stroke="#EAF1F8" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-      <div class="app-body">
-        <div class="app-name">HIRTH AI</div>
-        <div class="app-desc">The command desk &mdash; ask it anything out loud, your Gmail and calendar, live rates, the weather, and the Kings, Lakers and NFL wires.</div>
-      </div>
-      <div class="app-open">Open HIRTH AI <span class="ar">&#8594;</span></div>
-    </a>
-
-    <a class="app" href="analytics.html">
-      <div class="app-ic anly"><svg width="30" height="26" viewBox="0 0 40 34" aria-hidden="true"><rect x="6" y="20" width="6" height="11" rx="1.4" fill="#6FCF97" opacity=".75"/><rect x="16" y="14" width="6" height="17" rx="1.4" fill="#6FCF97" opacity=".85"/><rect x="26" y="7" width="6" height="24" rx="1.4" fill="#6FCF97"/><path d="M5 15 L14 10 L22 12 L34 3" fill="none" stroke="#EAF1F8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="3" r="2.3" fill="#EAF1F8"/></svg></div>
-      <div class="app-body">
-        <div class="app-name">Hirth Analytics</div>
-        <div class="app-desc">The proof page. Traffic, retention and time on site since the rebuild — what the new site changed, in numbers.</div>
-      </div>
-      <div class="app-open">Open Analytics <span class="ar">&#8594;</span></div>
-    </a>
-
+  <div class="note">
+    <b>These are drafts, not finished posts.</b> They are built from a rotating set of angles rather
+    than written by a model, so nothing here invents a number, a deal or a quote &mdash; the blanks in
+    <span style="color:#EAD9A8">[brackets]</span> are yours to fill. Edit any of them right here;
+    your edits stay in this browser and survive a refresh.
   </div>
 
-  <footer class="lfoot"><span class="fmark"><img src="assets/hirth-logo.png" alt="" width="22" height="12" style="opacity:.5;filter:grayscale(1)"> The Hirth Group · Operations Suite</span></footer>
+  <div class="posts" id="posts"></div>
 
-</div></div>
-
-
+  <div class="foot" id="foot">The Hirth Group &middot; Content Desk</div>
 </div>
 
 <script>
-/* The three names, with the same salted hashes the server version checks.
-   On a host that serves files and nothing else the check has to happen here,
-   which makes this a doorway rather than a lock: it keeps a passer-by out, and
-   it would not keep out anybody who opens the page source. Nothing behind it
-   is confidential — it is four tools and a demo dashboard. */
-var ROSTER=[{"user":"danny","name":"Danny Heller","role":"Owner","salt":"HbCLGP1Qv+kIVwNbW83L+w==","hash":"VnuhqbwGGhr2RftEamKXN4Sylunt+ES6h7SpaPd9Pmo="},{"user":"ethan","name":"Ethan","role":"Partner","salt":"T3DVEv9kTEqWkn1CL6pySQ==","hash":"pzwDKvwKs/218JO+RjqgV/0ZPKPmCRAiLIT+pIIcpjE="},{"user":"alex","name":"Alex","role":"Partner","salt":"1gT72D9C1rH2g5Ewm+23Fw==","hash":"IgDV3wXKYXwcZlBFn8zwWVtWBKs3T2MGPEgdUgMwBXA="}];
 (function(){
 "use strict";
 var $=function(i){return document.getElementById(i);};
-function b64bytes(s){var b=atob(s),o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
-function same(a,b){if(a.length!==b.length)return false;var d=0;for(var i=0;i<a.length;i++)d|=a[i]^b[i];return d===0;}
-function check(user,pass){
- var who=null,u=String(user||"").trim().toLowerCase();
- for(var i=0;i<ROSTER.length;i++)if(ROSTER[i].user===u)who=ROSTER[i];
- if(!who)return Promise.resolve(null);
- return crypto.subtle.digest("SHA-256",new TextEncoder().encode(who.salt+":"+pass))
-  .then(function(bits){return same(new Uint8Array(bits),b64bytes(who.hash))?who:null;});
-}
-function fail(msg){
- var e=$("err");e.textContent=(msg||"THAT DID NOT WORK").toUpperCase();e.classList.add("on");
- var b=$("box");b.classList.remove("deny");void b.offsetWidth;b.classList.add("deny");
-}
-function land(who){
- try{sessionStorage.setItem("hirth_who",JSON.stringify({user:who.user,name:who.name,role:who.role}));}catch(e){}
- $("door").classList.add("gone");
- setTimeout(function(){$("door").style.display="none";},520);
- $("homeView").classList.add("on");
- try{dress({user:who.user});}catch(e){}
- $("waName").textContent=who.name;
- $("waSees").textContent=who.role;
- $("waOut").onclick=function(){try{sessionStorage.removeItem("hirth_who");}catch(e){}location.reload();};
- $("whoami").hidden=false;
-}
-$("go").onclick=function(){
- var u=($("u").value||"").trim(),p=$("p").value||"";
- if(!u||!p){fail("username and password");return;}
- $("go").disabled=true;
- check(u,p).then(function(who){
-   $("go").disabled=false;
-   if(!who){fail("Wrong name or password.");return;}
-   land(who);
- }).catch(function(){$("go").disabled=false;fail("could not check that");});
-};
-["u","p"].forEach(function(id,i){
- $(id).addEventListener("keydown",function(e){
-  if(e.key!=="Enter")return;
-  if(i===0){$("p").focus();}else{$("go").click();}
- });
-});
-/* Coming back from a tool inside the same tab should not ask again. */
-(function(){try{
-  var raw=sessionStorage.getItem("hirth_who");
-  if(raw)land(JSON.parse(raw));else $("u").focus();
-}catch(e){$("u").focus();}})();
-})();
-</script>
-<script>
-/* Each person gets the suite in their own colour, so signing in looks like
-   your account rather than a generic dashboard. */
-var WHO={
- danny: {c:"#D4AF66"},
- ethan: {c:"#6DBFD6"},
- alex:  {c:"#8ED0A8"}
-};
-function hexA(hex,a){
- var n=parseInt(hex.slice(1),16);
- return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")";
-}
-function dress(d){
- var accent=(WHO[d.user]&&WHO[d.user].c)||"#D4AF66";
- var r=document.documentElement.style;
- r.setProperty("--accent",accent);
- r.setProperty("--accent-soft",hexA(accent,.20));
- r.setProperty("--accent-glow",hexA(accent,.26));
- var hero=document.querySelector(".hero");
- if(hero&&!hero.querySelector(".accentline")){
-   var l=document.createElement("div");l.className="accentline";hero.appendChild(l);
- }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ── the fortnight ────────────────────────────────────────────────────────
+   Cycles are counted from a fixed Monday, so every browser that opens this
+   page on the same day is looking at the same fortnight and the same posts.
+   Nothing is stored server-side and nothing has to be scheduled. */
+/* Monday, 5 January 2026 at 7am — local time, because 7am means 7am where the
+   person reading it is, not in UTC. Every seventh day from there the week turns
+   over on its own. */
+var EPOCH=new Date(2026,0,5,7,0,0,0).getTime();
+var WEEK=7*24*60*60*1000;
+function cycleNow(){return Math.floor((Date.now()-EPOCH)/WEEK);}
+function cycleStart(c){return new Date(EPOCH+c*WEEK);}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function fmt(d){return d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});}
+function fmtShort(d){return d.toLocaleDateString(undefined,{month:"short",day:"numeric"});}
+
+/* ── the angles ───────────────────────────────────────────────────────────
+   Six slots a fortnight, each a different job: something that teaches,
+   something that proves, something that asks, something that shows the work.
+   The library is deliberately larger than a cycle so the same post does not
+   come round again for months. */
+var ANGLES=[
+ {type:"Market read",   hook:"What [submarket] rents actually did last quarter",
+  body:"Asking rents in [submarket] moved [x]% over the quarter, and the number underneath it matters more than the headline: [what concessions / absorption / days-on-market did].\n\nFor an owner holding [asset type] there, that means [the practical consequence].\n\nWe track this street by street. If you want the read on your block, ask."},
+ {type:"Deal note",     hook:"Why this one traded at [cap rate]",
+  body:"[Address / submarket], [unit count] units, closed at [price] — a [cap rate] cap.\n\nThree things got it there: [1], [2], and [3].\n\nThe part buyers underweighted: [the overlooked upside]. That is usually where the money is."},
+ {type:"Owner question",hook:"When was the last time anyone priced your building?",
+  body:"Not an estimate off a portal. An actual read on what a buyer would pay this month, with the comps that support it.\n\nMost owners we speak to are working off a number that is [12–24] months old, in a market that has moved [meaningfully] since.\n\nWe will run it, no charge, no pitch. Reply and we'll send it over."},
+ {type:"Teach",         hook:"The line on the T-12 buyers read first",
+  body:"It is not the top line. It is [the expense line that gives away how the building has been run].\n\nWhen that number is [out of line], every other number gets discounted — because it tells the buyer what they'll inherit.\n\nClean it up before you go to market and you're negotiating from a different position."},
+ {type:"Proof",         hook:"[Property] — from listing to close in [x] days",
+  body:"[Unit count] units in [submarket]. Listed at [price], closed at [price], [x] days on market.\n\nWhat did it: [the specific thing — pricing discipline, the buyer pool, the story told].\n\nEvery deal has one of these. Finding it is the job."},
+ {type:"Contrarian",    hook:"Everyone is wrong about [thing] right now",
+  body:"The consensus says [the popular view].\n\nWhat we're seeing on the ground: [what is actually happening in the deals you are touching].\n\nThat gap is where the next [12] months of opportunity sits — for whoever is willing to look at it honestly."},
+ {type:"Behind the work",hook:"What an offering memorandum actually has to do",
+  body:"It is not a brochure. It has one job: answer, in order, every question a serious buyer will ask before they will write a number down.\n\nRent roll that reconciles. Expenses that survive a look. Comps a buyer can check. The upside, stated plainly, with what it costs to get it.\n\nEverything else is decoration."},
+ {type:"Local",         hook:"[Neighborhood] is doing something worth watching",
+  body:"[What changed — permits, a project, a transit line, a closure].\n\nIt has not shown up in the comps yet. It will.\n\nIf you own within [x] blocks of it, this is the window where a conversation is worth having."},
+ {type:"Numbers",       hook:"[x] of the last [y] deals we underwrote didn't pencil",
+  body:"That is not pessimism, it is the point. The ones that don't pencil are the ones that protect you.\n\nWhat separated the [z] that did: [the shared characteristic].\n\nUnderwriting is a filter before it is a forecast."},
+ {type:"Owner question",hook:"Hold or sell — the question underneath the question",
+  body:"It is rarely about the market. It is about what the next [5] years of this asset asks of you: [capital, attention, risk].\n\nRun that honestly and the answer usually shows up on its own.\n\nHappy to run the numbers on both paths if it would help."},
+ {type:"Teach",         hook:"Days on market is not the number to watch",
+  body:"[Price reductions] is.\n\nA building sitting [90] days at the right price tells you one thing. A building sitting [45] days after two cuts tells you something else entirely, and buyers read it instantly.\n\nPrice it once, properly. It is the whole game."},
+ {type:"Proof",         hook:"The comp that repriced the block",
+  body:"[Address] closed at [price/unit] — [x]% above what the last trade on that street supported.\n\nIt was not a fluke: [what justified it].\n\nEvery owner within a few blocks is now worth more than their last appraisal says. Most of them do not know it yet."}
+];
+
+/* Six posting days across a fortnight: Tue and Thu of week one, Mon, Wed and
+   Fri of week two — spaced so nothing lands on a weekend. */
+var SLOTS=[
+ {d:0, label:"Monday",    ch:"LinkedIn"},
+ {d:1, label:"Tuesday",   ch:"Instagram"},
+ {d:2, label:"Wednesday", ch:"LinkedIn"},
+ {d:3, label:"Thursday",  ch:"Instagram"},
+ {d:4, label:"Friday",    ch:"LinkedIn"},
+ {d:5, label:"Saturday",  ch:"Instagram"},
+ {d:6, label:"Sunday",    ch:"LinkedIn"}
+];
+
+/* The same cycle always draws the same angles, and stepping the offset walks
+   the whole library rather than reshuffling it — so "different angles" never
+   hands back what you just saw. */
+function anglesFor(cycle,offset){
+ var out=[],n=ANGLES.length;
+ for(var i=0;i<SLOTS.length;i++) out.push(ANGLES[((cycle*SLOTS.length)+i+(offset||0))%n]);
+ return out;
 }
 
-/* Pressing a tool should feel like going somewhere, not like a page being
-   replaced. The card you chose comes forward and everything else falls away. */
-(function(){
- var going=false;
- document.querySelectorAll("a.app").forEach(function(a){
-  a.addEventListener("click",function(e){
-   if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;  /* open-in-new-tab still works */
-   /* A tool that lives somewhere else opens in its own tab; this page stays
-      where it is rather than dimming itself for a navigation that never
-      happens here. */
-   if(a.target==="_blank"||/^https?:/i.test(a.getAttribute("href")||""))return;
-   if(going)return; going=true;
-   e.preventDefault();
-   var href=a.getAttribute("href");
-   a.classList.add("going");
-   document.body.classList.add("leaving");
-   var slow=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
-   setTimeout(function(){location.href=href;},slow?0:470);
+var CYCLE=cycleNow();
+var KEY="hirth_content_w1_"+CYCLE;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){return {};}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+
+function render(){
+ var st=load(), off=st.offset||0, edits=st.edits||{};
+ var start=cycleStart(CYCLE), end=addDays(start,6), next=addDays(start,7);
+ $("cycleLab").textContent=fmtShort(start)+" – "+fmtShort(end);
+ $("nextLab").textContent="next seven land "+fmt(next)+", 7am";
+ var picks=anglesFor(CYCLE,off);
+
+ $("posts").innerHTML=picks.map(function(a,i){
+  var day=addDays(start,SLOTS[i].d);
+  var text=(edits[i]!=null)?edits[i]:a.body;
+  return '<div class="post">'+
+   '<div class="phead"><span class="pday">'+esc(SLOTS[i].label)+'</span>'+
+     '<span class="pdate">'+esc(fmt(day))+'</span>'+
+     '<span class="ptype">'+esc(a.type)+' &middot; '+esc(SLOTS[i].ch)+'</span></div>'+
+   '<div class="pbody">'+
+     '<div class="phook">'+esc(a.hook)+'</div>'+
+     '<textarea class="pcopy" data-i="'+i+'" spellcheck="true">'+esc(text)+'</textarea>'+
+     '<div class="ptags"><span class="tag">'+esc(SLOTS[i].ch)+'</span>'+
+       '<span class="tag">'+esc(a.type)+'</span>'+
+       '<button class="pcopybtn" data-copy="'+i+'" type="button">COPY</button></div>'+
+   '</div></div>';
+ }).join("");
+
+ /* Typing in a draft keeps it — for this cycle only. When the fortnight turns
+    over the key changes with it, so old edits never bleed into a new set. */
+ /* A draft you can only see two thirds of is a draft nobody reads. Each box
+    grows to whatever is in it, on load and as you type. */
+ var grow=function(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";};
+ Array.prototype.forEach.call(document.querySelectorAll(".pcopy"),function(t){
+  grow(t);
+  t.addEventListener("input",function(){
+    grow(t);
+    var st=load(); st.edits=st.edits||{}; st.edits[t.getAttribute("data-i")]=t.value; save(st);
   });
  });
-})();
+ Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"),function(btn){
+  btn.onclick=function(){
+    var i=btn.getAttribute("data-copy");
+    var t=document.querySelector('.pcopy[data-i="'+i+'"]');
+    var txt=picks[i].hook+"\n\n"+t.value;
+    copy(txt,btn);
+  };
+ });
+}
 
-(function(){
- var $=function(i){return document.getElementById(i);};
- fetch("/api/me",{cache:"no-store",credentials:"same-origin"})
-  .then(function(r){return r.json();})
-  .then(function(d){
-    if(!d||!d.signedIn)return;
-    var w=$("whoami");if(!w)return;
-    try{dress(d);}catch(e){}
-    $("waName").textContent=d.name||d.user||"Signed in";
-    $("waSees").textContent=d.role||"";
-    w.hidden=false;
-    $("waOut").onclick=function(){
-      fetch("/api/logout",{cache:"no-store",credentials:"same-origin"})
-        .then(function(){location.href="/login";})
-        .catch(function(){location.href="/login";});
-    };
-  }).catch(function(){});
-})();
+function copy(text,btn){
+ var done=function(){ if(!btn)return; var was=btn.textContent; btn.textContent="COPIED";
+   btn.classList.add("done"); setTimeout(function(){btn.textContent=was;btn.classList.remove("done");},1400); };
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(done,function(){fallback(text);done();});
+ } else { fallback(text); done(); }
+}
+function fallback(text){
+ var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}
+ document.body.removeChild(ta);
+}
 
+$("reroll").onclick=function(){
+ var st=load(); st.offset=(st.offset||0)+SLOTS.length; st.edits={}; save(st); render();
+};
+$("copyAll").onclick=function(){
+ var out=[],st=load(),off=st.offset||0,edits=st.edits||{},picks=anglesFor(CYCLE,off),start=cycleStart(CYCLE);
+ picks.forEach(function(a,i){
+   out.push(fmt(addDays(start,SLOTS[i].d))+" — "+SLOTS[i].ch+"\n"+a.hook+"\n\n"+((edits[i]!=null)?edits[i]:a.body));
+ });
+ copy(out.join("\n\n———\n\n"),$("copyAll"));
+};
+$("printBtn").onclick=function(){window.print();};
+
+render();
+/* Left open through Monday 7am, the page should turn over on its own rather
+   than showing a week that has ended. */
+setInterval(function(){ if(cycleNow()!==CYCLE)location.reload(); },60000);
+})();
 </script>
+</body>
+</html>
