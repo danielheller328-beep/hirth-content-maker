@@ -137,10 +137,9 @@ setTimeout(fin,2700);})();</script>
   </div>
 
   <div class="note">
-    <b>These are drafts, not finished posts.</b> They are built from a rotating set of angles rather
-    than written by a model, so nothing here invents a number, a deal or a quote &mdash; the blanks in
-    <span style="color:#EAD9A8">[brackets]</span> are yours to fill. Edit any of them right here;
-    your edits stay in this browser and survive a refresh.
+    <b>Ready to post as written.</b> No blanks to fill and no invented figures &mdash; nothing here
+    claims a rent, a cap rate or a closing that would have to be checked. Add your own specifics if
+    you want to; edit anything right here and your changes stay in this browser.
   </div>
 
   <div class="posts" id="posts"></div>
@@ -176,30 +175,48 @@ function fmtShort(d){return d.toLocaleDateString(undefined,{month:"short",day:"n
    The library is deliberately larger than a cycle so the same post does not
    come round again for months. */
 var ANGLES=[
- {type:"Market read",   hook:"What [submarket] rents actually did last quarter",
-  body:"Asking rents in [submarket] moved [x]% over the quarter, and the number underneath it matters more than the headline: [what concessions / absorption / days-on-market did].\n\nFor an owner holding [asset type] there, that means [the practical consequence].\n\nWe track this street by street. If you want the read on your block, ask."},
- {type:"Deal note",     hook:"Why this one traded at [cap rate]",
-  body:"[Address / submarket], [unit count] units, closed at [price] — a [cap rate] cap.\n\nThree things got it there: [1], [2], and [3].\n\nThe part buyers underweighted: [the overlooked upside]. That is usually where the money is."},
- {type:"Owner question",hook:"When was the last time anyone priced your building?",
-  body:"Not an estimate off a portal. An actual read on what a buyer would pay this month, with the comps that support it.\n\nMost owners we speak to are working off a number that is [12–24] months old, in a market that has moved [meaningfully] since.\n\nWe will run it, no charge, no pitch. Reply and we'll send it over."},
- {type:"Teach",         hook:"The line on the T-12 buyers read first",
-  body:"It is not the top line. It is [the expense line that gives away how the building has been run].\n\nWhen that number is [out of line], every other number gets discounted — because it tells the buyer what they'll inherit.\n\nClean it up before you go to market and you're negotiating from a different position."},
- {type:"Proof",         hook:"[Property] — from listing to close in [x] days",
-  body:"[Unit count] units in [submarket]. Listed at [price], closed at [price], [x] days on market.\n\nWhat did it: [the specific thing — pricing discipline, the buyer pool, the story told].\n\nEvery deal has one of these. Finding it is the job."},
- {type:"Contrarian",    hook:"Everyone is wrong about [thing] right now",
-  body:"The consensus says [the popular view].\n\nWhat we're seeing on the ground: [what is actually happening in the deals you are touching].\n\nThat gap is where the next [12] months of opportunity sits — for whoever is willing to look at it honestly."},
- {type:"Behind the work",hook:"What an offering memorandum actually has to do",
-  body:"It is not a brochure. It has one job: answer, in order, every question a serious buyer will ask before they will write a number down.\n\nRent roll that reconciles. Expenses that survive a look. Comps a buyer can check. The upside, stated plainly, with what it costs to get it.\n\nEverything else is decoration."},
- {type:"Local",         hook:"[Neighborhood] is doing something worth watching",
-  body:"[What changed — permits, a project, a transit line, a closure].\n\nIt has not shown up in the comps yet. It will.\n\nIf you own within [x] blocks of it, this is the window where a conversation is worth having."},
- {type:"Numbers",       hook:"[x] of the last [y] deals we underwrote didn't pencil",
-  body:"That is not pessimism, it is the point. The ones that don't pencil are the ones that protect you.\n\nWhat separated the [z] that did: [the shared characteristic].\n\nUnderwriting is a filter before it is a forecast."},
- {type:"Owner question",hook:"Hold or sell — the question underneath the question",
-  body:"It is rarely about the market. It is about what the next [5] years of this asset asks of you: [capital, attention, risk].\n\nRun that honestly and the answer usually shows up on its own.\n\nHappy to run the numbers on both paths if it would help."},
- {type:"Teach",         hook:"Days on market is not the number to watch",
-  body:"[Price reductions] is.\n\nA building sitting [90] days at the right price tells you one thing. A building sitting [45] days after two cuts tells you something else entirely, and buyers read it instantly.\n\nPrice it once, properly. It is the whole game."},
- {type:"Proof",         hook:"The comp that repriced the block",
-  body:"[Address] closed at [price/unit] — [x]% above what the last trade on that street supported.\n\nIt was not a fluke: [what justified it].\n\nEvery owner within a few blocks is now worth more than their last appraisal says. Most of them do not know it yet."}
+ {type:"Owner",   hook:"Most owners are working off an old number",
+  body:"The last time a lot of owners heard what their building was worth, the market looked different than it does today.\n\nAn estimate off a portal is not a valuation. A real one looks at what buyers in your submarket are actually paying right now, what your rent roll says about the next two years, and what a lender will underwrite against it.\n\nWe do that read for owners with no obligation attached. If it is useful, we keep talking. If it is not, you know where you stand.\n\nSend us the address and we will come back with the number and the comps behind it."},
+ {type:"Teach",   hook:"The expense line buyers read first",
+  body:"It is not the top line. It is repairs and maintenance.\n\nThat number tells a buyer how the building has been run. Too low and they assume you have been deferring work they will inherit. Too high and they assume the asset is tired. Either way it gets priced in, and it gets priced in against you.\n\nClean it up before you go to market — separate capital from repairs, document what was done and when — and you negotiate from a position where the numbers support your story instead of undercutting it."},
+ {type:"Teach",   hook:"Price it once, properly",
+  body:"A building sitting ninety days at the right price tells a buyer one thing. A building sitting forty-five days after two price cuts tells them something else entirely, and they read it instantly.\n\nEvery reduction is public. Each one invites the next offer to come in lower than the last, because you have shown you will move.\n\nThe first number is the one that matters. Get it right and the rest of the process is negotiation. Get it wrong and the rest of the process is damage control."},
+ {type:"Owner",   hook:"Hold or sell is rarely a market question",
+  body:"It usually comes down to what the next five years of this asset asks of you: the capital it needs, the attention it takes, and the risk you are carrying while you own it.\n\nRun those three honestly and the answer tends to show up on its own. A building that needs a roof, a retrofit and a full turn of the rent roll is a different decision than one that needs nothing.\n\nHappy to run the numbers on both paths side by side if it would help you see it clearly."},
+ {type:"Teach",   hook:"What an offering memorandum actually has to do",
+  body:"It is not a brochure. It has one job: answer, in order, every question a serious buyer will ask before they are willing to write a number down.\n\nA rent roll that reconciles. Expenses that survive a look. Comps a buyer can check themselves. The upside stated plainly, with what it costs to get there.\n\nEverything else is decoration. The best-looking OM in the market loses to the one a buyer can underwrite in an afternoon."},
+ {type:"Perspective", hook:"Underwriting is a filter before it is a forecast",
+  body:"Most of the deals we underwrite do not pencil. That is not pessimism — that is the whole point of doing it.\n\nThe ones that fail the test are the ones that protect you. Every hour spent on a deal that does not work is an hour that saved you from a decade of owning it.\n\nWhat separates the ones that do work is rarely a clever assumption. It is usually that the basics were already true: the rents were real, the expenses were honest, and the story did not depend on everything going right."},
+ {type:"Teach",   hook:"Vacancy is not your worst number",
+  body:"A vacant unit costs you rent. A unit rented to the wrong tenant costs you rent, legal fees, turnover and time — and it does it quietly, for years.\n\nWe have watched owners chase occupancy to a number that looked good on paper and hand themselves a rent roll they could not sell.\n\nScreen properly. Hold the price. An empty unit is a month of pain. A bad tenancy is the next three years."},
+ {type:"Owner",   hook:"Small buildings are underwritten worse than big ones",
+  body:"Institutions have analysts. Owners of eight, twelve, twenty-four units usually have a spreadsheet somebody built years ago and nobody has questioned since.\n\nThat gap is where value quietly leaks — an expense ratio that drifted, a rent that never got pushed, a loan nobody re-shopped.\n\nIt takes an afternoon to look properly, and it is almost always worth more than an afternoon."},
+ {type:"Teach",   hook:"The three questions every lender asks",
+  body:"Can the building service the debt today, not after your improvements. What happens to that answer if rates move against you. And who is standing behind the loan if it does.\n\nOwners tend to prepare for the first and get caught by the second and third.\n\nHave all three answered before you walk in, and the conversation turns from whether they will lend to what terms they will lend on."},
+ {type:"Perspective", hook:"The best deals rarely look like deals",
+  body:"The property with the great story and the clean rent roll is priced for the great story and the clean rent roll.\n\nThe money is usually in the one with a solvable problem — a bad manager, an old loan, a partnership that needs out, a rent roll nobody pushed.\n\nSolvable is the word doing the work there. The skill is knowing which problems are worth inheriting and which ones are somebody else's for a reason."},
+ {type:"Owner",   hook:"You do not have to sell to find out what it is worth",
+  body:"Knowing the number changes decisions you are already making: whether to refinance, whether to spend on a renovation, whether to take on a partner, whether to hold another cycle.\n\nMost owners only find out when they are already committed to selling, which is the worst time to learn something you did not expect.\n\nWe will run it for you. No listing agreement, no pressure to transact."},
+ {type:"Teach",   hook:"Renovate the units, not the lobby",
+  body:"Lobbies photograph well. Units pay rent.\n\nWe see owners spend real money on common areas that do not move a single lease, while the kitchens that would justify a rent increase stay untouched.\n\nIf a dollar does not show up in a lease or a comp, it is a preference, not an investment. Spend it if you want to — just be honest with yourself about which one it is."},
+ {type:"Perspective", hook:"The market is never one market",
+  body:"People talk about \"the market\" like it is a single thing. It is not. Two buildings four blocks apart can be moving in opposite directions.\n\nRents, buyer depth, permit activity and lender appetite all change street by street — and the average of all of them describes nobody's building.\n\nWhat matters is what is happening on your block, to your product type, at your price point. That is the read worth having."},
+ {type:"Owner",   hook:"The quietest risk in your portfolio is your loan",
+  body:"Rent is visible. Vacancy is visible. A maturity three years out is not, until it is twelve months out and your options have narrowed to whatever the market will give you that quarter.\n\nKnow your maturity dates. Know what the payment looks like at today's rates. Know what the building needs to earn to clear the coverage test.\n\nOwners who run that math early get to choose. Owners who run it late get chosen for."},
+ {type:"Teach",   hook:"A rent roll is a document about the future",
+  body:"Buyers do not read it to see what you collected last month. They read it to work out what they will collect for the next three years.\n\nLease expirations stacked in one quarter, a handful of long-tenured tenants far under market, concessions that never came off — all of that changes the price, and all of it is visible in a document most owners treat as an afterthought.\n\nTidy it before anybody else reads it."},
+ {type:"Perspective", hook:"Nobody has ever regretted underwriting conservatively",
+  body:"We have met owners who wished they had paid less. We have never met one who wished they had assumed higher rents.\n\nOptimism is not an investment strategy — it is the thing you fall back on when the numbers do not support the decision you have already made.\n\nIf a deal only works at the top of the market, you do not have a deal. You have a bet."},
+ {type:"Owner",   hook:"Deferred maintenance is a loan you did not sign for",
+  body:"Every year you put off the roof, the plumbing, the retrofit, the cost goes up and the number of buyers willing to take it on goes down.\n\nIt does not sit still and wait for a good time. It compounds, exactly like debt, and it comes due in the middle of a sale when your leverage is at its lowest.\n\nDo it on your schedule or do it on a buyer's. One of those costs a lot less."},
+ {type:"Teach",   hook:"What a broker should be able to tell you in ten minutes",
+  body:"What your building is worth today and why. Who the likely buyers are and what they care about. Where the risk in your rent roll sits. And what they would fix first if it were theirs.\n\nIf the answer is a market report and a compliment, that is not advice — that is a pitch.\n\nAsk the four questions. The answers tell you who you are dealing with."},
+ {type:"Perspective", hook:"Time on market is a decision, not an outcome",
+  body:"A property does not sit because the market is slow. It sits because the price, the story or the presentation is wrong — and all three of those were chosen by somebody.\n\nThe good news is that all three can be corrected. The bad news is that the longer you wait to correct them, the more the sitting itself becomes the problem.\n\nBuyers watch how long things have been listed. Every week is information you are giving away for free."},
+ {type:"Owner",   hook:"Two owners, same building, different outcomes",
+  body:"Same submarket. Same unit count. Same year built. One sells for meaningfully more than the other.\n\nWhat separates them is almost never luck. It is whether the rent roll was managed toward a sale, whether the expenses were documented, whether the capital work was done or deferred, and whether the pricing was disciplined on day one.\n\nAll four of those are decisions. All four are available to you right now."},
+ {type:"Teach",   hook:"Cap rate is a result, not an input",
+  body:"People quote it like it is a setting you choose. It is not. It is what falls out when a buyer decides what they will pay for your income.\n\nWhich means the way to move it is not to argue about the number. It is to change what the income looks like: how stable it is, how much room is left in it, and how much work it takes to collect.\n\nFix those and the cap rate takes care of itself."}
 ];
 
 /* Six posting days across a fortnight: Tue and Thu of week one, Mon, Wed and
