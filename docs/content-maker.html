@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Maker — The Hirth Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A1521;--panel:#10243A;--panel2:#0D1B2A;--line:#244465;--line-soft:#1B3350;
+  --slate:#5E7891;--slate-lt:#8FB0D0;--slate-br:#B4CFE8;--text:#EAF1F8;--muted:#94A8BD;--dim:#67809A;
+  --gold:#D4AF66;--gold-lt:#EAD9A8;--occ:#6FCF97;
+  --accent:#C79BE0;--accent-dim:#8E6BA6;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);
+  background-image:radial-gradient(1100px 620px at 78% -10%,rgba(48,86,128,.30),transparent 60%);
+  padding:54px 18px 80px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1000px;margin:0 auto}
+
+h1{font-family:var(--serif);font-size:clamp(38px,7vw,62px);line-height:1.02;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);font-size:15px;margin-top:12px;max-width:62ch;line-height:1.6}
+.rule{height:1px;background:var(--line-soft);margin:30px 0 24px}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+  border:1px solid rgba(199,155,224,.35);background:rgba(199,155,224,.10);color:#E0C4F0;
+  font-weight:600;letter-spacing:.10em;text-transform:uppercase;font-size:10px;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.when{color:var(--dim);font-size:12px;letter-spacing:.04em}
+.btn{border:1px solid var(--line);background:rgba(16,36,58,.5);color:var(--muted);
+  font:600 10px/1 var(--sans);letter-spacing:.14em;padding:11px 16px;border-radius:999px;cursor:pointer;transition:.15s}
+.btn:hover{color:var(--accent);border-color:var(--accent-dim)}
+.btn.go{border-color:var(--accent);color:#F0E4F8;background:linear-gradient(180deg,rgba(199,155,224,.22),rgba(199,155,224,.07))}
+.btn.go:hover{background:rgba(199,155,224,.3)}
+.spacer{margin-left:auto}
+
+.posts{display:grid;gap:14px}
+.post{border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(19,49,80,.42),rgba(13,27,42,.58))}
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 18px;border-bottom:1px solid var(--line-soft)}
+.pday{font:700 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.pdate{font-size:12px;color:var(--dim);letter-spacing:.04em}
+.ptype{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate-lt);border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.pbody{padding:18px}
+.phook{font-family:var(--serif);font-size:clamp(20px,2.6vw,25px);line-height:1.2;font-weight:700;margin-bottom:10px}
+.pcopy{width:100%;border:1px solid var(--line);border-radius:11px;background:rgba(10,22,33,.7);
+  color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.65;padding:13px 14px;
+  min-height:118px;resize:vertical;outline:none}
+.pcopy:focus{border-color:var(--accent);box-shadow:0 0 0 1px rgba(199,155,224,.25)}
+.pcopy{overflow:hidden}
+.ptags{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;color:var(--slate-lt);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.pcopybtn{margin-left:auto;border:1px solid var(--line);background:none;color:var(--muted);
+  font:600 9.5px/1 var(--sans);letter-spacing:.14em;padding:8px 13px;border-radius:999px;cursor:pointer}
+.pcopybtn:hover{color:var(--accent);border-color:var(--accent-dim)}
+.pcopybtn.done{color:var(--occ);border-color:rgba(111,207,151,.5)}
+
+.note{border:1px solid rgba(212,175,102,.3);background:rgba(212,175,102,.07);border-radius:14px;
+  padding:15px 18px;color:var(--gold-lt);font-size:13px;line-height:1.6;margin-bottom:24px}
+.note b{font-weight:700}
+
+#goHome{position:fixed;left:14px;top:14px;z-index:99999;display:inline-flex;align-items:center;gap:8px;
+ padding:9px 15px 9px 12px;border-radius:999px;text-decoration:none;
+ background:rgba(3,12,20,.82);border:1px solid rgba(120,170,200,.34);
+ color:#cfe6f4;font:600 11px/1 var(--sans);letter-spacing:.16em;
+ box-shadow:0 4px 18px rgba(0,0,0,.45);transition:.15s;white-space:nowrap}
+#goHome:hover{color:#fff;border-color:rgba(233,201,119,.75)}
+@media(max-width:640px){#goHome .lbl{display:none}}
+@media print{#goHome,.bar,.note,.pcopybtn{display:none!important}body{background:#fff;color:#111;padding:0}
+ .post{border-color:#ccc;background:#fff}.pcopy{border:0;background:#fff;color:#111}}
+.foot{margin-top:38px;color:var(--dim);font-size:11.5px;letter-spacing:.08em;text-align:center;line-height:1.7}
+</style>
+<style>
+/* The cinematic open every Hirth tool shares. */
+.ws-intro{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;cursor:pointer;
+ background:radial-gradient(1000px 640px at 50% 62%,#0E1B28,#060C13 72%);
+ animation:wsiLift .6s cubic-bezier(.65,0,.35,1) 1.8s both}
+@keyframes wsiLift{to{opacity:0;visibility:hidden}}
+.wsi-stage{display:flex;flex-direction:column;align-items:center}
+.wsi-logo{width:min(300px,62vw);height:auto;display:block;background:#fff;padding:14px 20px;border-radius:14px;
+ box-shadow:0 24px 60px rgba(0,0,0,.6);animation:wsiZoom 2.4s cubic-bezier(.22,1,.36,1) both}
+@keyframes wsiZoom{0%{transform:scale(.6)}62%{transform:scale(1)}100%{transform:scale(1.22)}}
+.wsi-rule{width:0;height:1px;margin:18px 0 14px;background:linear-gradient(90deg,transparent,#D9AE5F,transparent);animation:wsiRule .7s .95s cubic-bezier(.22,1,.36,1) both}
+@keyframes wsiRule{to{width:min(260px,52vw)}}
+.wsi-sub{font-family:'Fraunces','Cormorant Garamond',Georgia,serif;font-style:italic;font-size:14.5px;color:#D9AE5F;letter-spacing:.14em;opacity:0;animation:wsiFade .55s 1.15s both}
+@keyframes wsiFade{to{opacity:1}}
+.wsi-skip{opacity:0!important;visibility:hidden!important;transition:opacity .28s}
+@media (prefers-reduced-motion:reduce){.ws-intro{display:none}}
+@media print{.ws-intro{display:none}}
+</style>
+</head>
+<body>
+<div class="ws-intro" id="wsIntro" role="presentation" aria-hidden="true">
+ <div class="wsi-stage">
+  <img class="wsi-logo" src="assets/hirth-logo.png" alt="The Hirth Group">
+  <div class="wsi-rule"></div>
+  <div class="wsi-sub">Content Desk &middot; Two Weeks at a Time</div>
+ </div>
+</div>
+<script>(function(){var o=document.getElementById('wsIntro');if(!o)return;var done=false;
+function fin(){if(done)return;done=true;o.classList.add('wsi-skip');
+ setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},380);}
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(o.parentNode)o.parentNode.removeChild(o); return;}
+o.addEventListener('click',fin);
+o.addEventListener('animationend',function(e){if(e.animationName==='wsiLift')fin();});
+setTimeout(fin,2700);})();</script>
+
+<a id="goHome" href="index.html" title="Back to The Hirth Group">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 9.8V20h13V9.8"/></svg>
+ <span class="lbl">HOME</span>
+</a>
+
+<div class="wrap">
+
+  <h1>Content <em>Maker</em></h1>
+  <p class="sub">A fortnight of posts, drafted and dated. It turns itself over every two weeks &mdash;
+  a new set is waiting the next time you open it, without anybody having to remember.</p>
+
+  <div class="rule"></div>
+
+  <div class="bar">
+    <span class="pill"><span class="dot"></span><span id="cycleLab">cycle</span></span>
+    <span class="when" id="nextLab"></span>
+    <button class="btn spacer" id="reroll" type="button">DIFFERENT ANGLES</button>
+    <button class="btn" id="copyAll" type="button">COPY ALL</button>
+    <button class="btn go" id="printBtn" type="button">PRINT / PDF</button>
+  </div>
+
+  <div class="note">
+    <b>These are drafts, not finished posts.</b> They are built from a rotating set of angles rather
+    than written by a model, so nothing here invents a number, a deal or a quote &mdash; the blanks in
+    <span style="color:#EAD9A8">[brackets]</span> are yours to fill. Edit any of them right here;
+    your edits stay in this browser and survive a refresh.
+  </div>
+
+  <div class="posts" id="posts"></div>
+
+  <div class="foot" id="foot">The Hirth Group &middot; Content Desk</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i);};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ── the fortnight ────────────────────────────────────────────────────────
+   Cycles are counted from a fixed Monday, so every browser that opens this
+   page on the same day is looking at the same fortnight and the same posts.
+   Nothing is stored server-side and nothing has to be scheduled. */
+var EPOCH=Date.UTC(2026,0,5);           /* Monday, 5 January 2026 */
+var FORTNIGHT=14*24*60*60*1000;
+function cycleNow(){return Math.floor((Date.now()-EPOCH)/FORTNIGHT);}
+function cycleStart(c){return new Date(EPOCH+c*FORTNIGHT);}
+function addDays(d,n){var x=new Date(d.getTime());x.setUTCDate(x.getUTCDate()+n);return x;}
+function fmt(d){return d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});}
+function fmtShort(d){return d.toLocaleDateString(undefined,{month:"short",day:"numeric"});}
+
+/* ── the angles ───────────────────────────────────────────────────────────
+   Six slots a fortnight, each a different job: something that teaches,
+   something that proves, something that asks, something that shows the work.
+   The library is deliberately larger than a cycle so the same post does not
+   come round again for months. */
+var ANGLES=[
+ {type:"Market read",   hook:"What [submarket] rents actually did last quarter",
+  body:"Asking rents in [submarket] moved [x]% over the quarter, and the number underneath it matters more than the headline: [what concessions / absorption / days-on-market did].\n\nFor an owner holding [asset type] there, that means [the practical consequence].\n\nWe track this street by street. If you want the read on your block, ask."},
+ {type:"Deal note",     hook:"Why this one traded at [cap rate]",
+  body:"[Address / submarket], [unit count] units, closed at [price] — a [cap rate] cap.\n\nThree things got it there: [1], [2], and [3].\n\nThe part buyers underweighted: [the overlooked upside]. That is usually where the money is."},
+ {type:"Owner question",hook:"When was the last time anyone priced your building?",
+  body:"Not an estimate off a portal. An actual read on what a buyer would pay this month, with the comps that support it.\n\nMost owners we speak to are working off a number that is [12–24] months old, in a market that has moved [meaningfully] since.\n\nWe will run it, no charge, no pitch. Reply and we'll send it over."},
+ {type:"Teach",         hook:"The line on the T-12 buyers read first",
+  body:"It is not the top line. It is [the expense line that gives away how the building has been run].\n\nWhen that number is [out of line], every other number gets discounted — because it tells the buyer what they'll inherit.\n\nClean it up before you go to market and you're negotiating from a different position."},
+ {type:"Proof",         hook:"[Property] — from listing to close in [x] days",
+  body:"[Unit count] units in [submarket]. Listed at [price], closed at [price], [x] days on market.\n\nWhat did it: [the specific thing — pricing discipline, the buyer pool, the story told].\n\nEvery deal has one of these. Finding it is the job."},
+ {type:"Contrarian",    hook:"Everyone is wrong about [thing] right now",
+  body:"The consensus says [the popular view].\n\nWhat we're seeing on the ground: [what is actually happening in the deals you are touching].\n\nThat gap is where the next [12] months of opportunity sits — for whoever is willing to look at it honestly."},
+ {type:"Behind the work",hook:"What an offering memorandum actually has to do",
+  body:"It is not a brochure. It has one job: answer, in order, every question a serious buyer will ask before they will write a number down.\n\nRent roll that reconciles. Expenses that survive a look. Comps a buyer can check. The upside, stated plainly, with what it costs to get it.\n\nEverything else is decoration."},
+ {type:"Local",         hook:"[Neighborhood] is doing something worth watching",
+  body:"[What changed — permits, a project, a transit line, a closure].\n\nIt has not shown up in the comps yet. It will.\n\nIf you own within [x] blocks of it, this is the window where a conversation is worth having."},
+ {type:"Numbers",       hook:"[x] of the last [y] deals we underwrote didn't pencil",
+  body:"That is not pessimism, it is the point. The ones that don't pencil are the ones that protect you.\n\nWhat separated the [z] that did: [the shared characteristic].\n\nUnderwriting is a filter before it is a forecast."},
+ {type:"Owner question",hook:"Hold or sell — the question underneath the question",
+  body:"It is rarely about the market. It is about what the next [5] years of this asset asks of you: [capital, attention, risk].\n\nRun that honestly and the answer usually shows up on its own.\n\nHappy to run the numbers on both paths if it would help."},
+ {type:"Teach",         hook:"Days on market is not the number to watch",
+  body:"[Price reductions] is.\n\nA building sitting [90] days at the right price tells you one thing. A building sitting [45] days after two cuts tells you something else entirely, and buyers read it instantly.\n\nPrice it once, properly. It is the whole game."},
+ {type:"Proof",         hook:"The comp that repriced the block",
+  body:"[Address] closed at [price/unit] — [x]% above what the last trade on that street supported.\n\nIt was not a fluke: [what justified it].\n\nEvery owner within a few blocks is now worth more than their last appraisal says. Most of them do not know it yet."}
+];
+
+/* Six posting days across a fortnight: Tue and Thu of week one, Mon, Wed and
+   Fri of week two — spaced so nothing lands on a weekend. */
+var SLOTS=[
+ {d:1, label:"Week one · Tuesday",   ch:"LinkedIn"},
+ {d:3, label:"Week one · Thursday",  ch:"Instagram"},
+ {d:7, label:"Week two · Monday",    ch:"LinkedIn"},
+ {d:9, label:"Week two · Wednesday", ch:"Email list"},
+ {d:11,label:"Week two · Friday",    ch:"Instagram"},
+ {d:12,label:"Week two · Saturday",  ch:"LinkedIn"}
+];
+
+/* The same cycle always draws the same angles, and stepping the offset walks
+   the whole library rather than reshuffling it — so "different angles" never
+   hands back what you just saw. */
+function anglesFor(cycle,offset){
+ var out=[],n=ANGLES.length;
+ for(var i=0;i<SLOTS.length;i++) out.push(ANGLES[((cycle*SLOTS.length)+i+(offset||0))%n]);
+ return out;
+}
+
+var CYCLE=cycleNow();
+var KEY="hirth_content_v1_"+CYCLE;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){return {};}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+
+function render(){
+ var st=load(), off=st.offset||0, edits=st.edits||{};
+ var start=cycleStart(CYCLE), end=addDays(start,13), next=addDays(start,14);
+ $("cycleLab").textContent=fmtShort(start)+" – "+fmtShort(end);
+ $("nextLab").textContent="next set on "+fmt(next);
+ var picks=anglesFor(CYCLE,off);
+
+ $("posts").innerHTML=picks.map(function(a,i){
+  var day=addDays(start,SLOTS[i].d);
+  var text=(edits[i]!=null)?edits[i]:a.body;
+  return '<div class="post">'+
+   '<div class="phead"><span class="pday">'+esc(SLOTS[i].label)+'</span>'+
+     '<span class="pdate">'+esc(fmt(day))+'</span>'+
+     '<span class="ptype">'+esc(a.type)+' &middot; '+esc(SLOTS[i].ch)+'</span></div>'+
+   '<div class="pbody">'+
+     '<div class="phook">'+esc(a.hook)+'</div>'+
+     '<textarea class="pcopy" data-i="'+i+'" spellcheck="true">'+esc(text)+'</textarea>'+
+     '<div class="ptags"><span class="tag">'+esc(SLOTS[i].ch)+'</span>'+
+       '<span class="tag">'+esc(a.type)+'</span>'+
+       '<button class="pcopybtn" data-copy="'+i+'" type="button">COPY</button></div>'+
+   '</div></div>';
+ }).join("");
+
+ /* Typing in a draft keeps it — for this cycle only. When the fortnight turns
+    over the key changes with it, so old edits never bleed into a new set. */
+ /* A draft you can only see two thirds of is a draft nobody reads. Each box
+    grows to whatever is in it, on load and as you type. */
+ var grow=function(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";};
+ Array.prototype.forEach.call(document.querySelectorAll(".pcopy"),function(t){
+  grow(t);
+  t.addEventListener("input",function(){
+    grow(t);
+    var st=load(); st.edits=st.edits||{}; st.edits[t.getAttribute("data-i")]=t.value; save(st);
+  });
+ });
+ Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"),function(btn){
+  btn.onclick=function(){
+    var i=btn.getAttribute("data-copy");
+    var t=document.querySelector('.pcopy[data-i="'+i+'"]');
+    var txt=picks[i].hook+"\n\n"+t.value;
+    copy(txt,btn);
+  };
+ });
+}
+
+function copy(text,btn){
+ var done=function(){ if(!btn)return; var was=btn.textContent; btn.textContent="COPIED";
+   btn.classList.add("done"); setTimeout(function(){btn.textContent=was;btn.classList.remove("done");},1400); };
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(done,function(){fallback(text);done();});
+ } else { fallback(text); done(); }
+}
+function fallback(text){
+ var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}
+ document.body.removeChild(ta);
+}
+
+$("reroll").onclick=function(){
+ var st=load(); st.offset=(st.offset||0)+SLOTS.length; st.edits={}; save(st); render();
+};
+$("copyAll").onclick=function(){
+ var out=[],st=load(),off=st.offset||0,edits=st.edits||{},picks=anglesFor(CYCLE,off),start=cycleStart(CYCLE);
+ picks.forEach(function(a,i){
+   out.push(fmt(addDays(start,SLOTS[i].d))+" — "+SLOTS[i].ch+"\n"+a.hook+"\n\n"+((edits[i]!=null)?edits[i]:a.body));
+ });
+ copy(out.join("\n\n———\n\n"),$("copyAll"));
+};
+$("printBtn").onclick=function(){window.print();};
+
+render();
+/* Left open across midnight on a changeover day, the page should turn over on
+   its own rather than showing a fortnight that has ended. */
+setInterval(function(){ if(cycleNow()!==CYCLE)location.reload(); },60000);
+})();
+</script>
+</body>
+</html>
