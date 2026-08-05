@@ -101,7 +101,7 @@ h1 em{font-style:normal;color:var(--accent)}
  <div class="wsi-stage">
   <img class="wsi-logo" src="assets/hirth-logo.png" alt="The Hirth Group">
   <div class="wsi-rule"></div>
-  <div class="wsi-sub">Content Desk &middot; Two Weeks at a Time</div>
+  <div class="wsi-sub">Content Desk &middot; Seven Posts a Week</div>
  </div>
 </div>
 <script>(function(){var o=document.getElementById('wsIntro');if(!o)return;var done=false;
@@ -123,8 +123,8 @@ setTimeout(fin,2700);})();</script>
 <div class="wrap">
 
   <h1>Content <em>Maker</em></h1>
-  <p class="sub">A fortnight of posts, drafted and dated. It turns itself over every two weeks &mdash;
-  a new set is waiting the next time you open it, without anybody having to remember.</p>
+  <p class="sub">Seven posts, drafted and dated, one a day. A new set lands every Monday at 7am &mdash;
+  it turns itself over, without anybody having to remember.</p>
 
   <div class="rule"></div>
 
@@ -159,11 +159,14 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
    Cycles are counted from a fixed Monday, so every browser that opens this
    page on the same day is looking at the same fortnight and the same posts.
    Nothing is stored server-side and nothing has to be scheduled. */
-var EPOCH=Date.UTC(2026,0,5);           /* Monday, 5 January 2026 */
-var FORTNIGHT=14*24*60*60*1000;
-function cycleNow(){return Math.floor((Date.now()-EPOCH)/FORTNIGHT);}
-function cycleStart(c){return new Date(EPOCH+c*FORTNIGHT);}
-function addDays(d,n){var x=new Date(d.getTime());x.setUTCDate(x.getUTCDate()+n);return x;}
+/* Monday, 5 January 2026 at 7am — local time, because 7am means 7am where the
+   person reading it is, not in UTC. Every seventh day from there the week turns
+   over on its own. */
+var EPOCH=new Date(2026,0,5,7,0,0,0).getTime();
+var WEEK=7*24*60*60*1000;
+function cycleNow(){return Math.floor((Date.now()-EPOCH)/WEEK);}
+function cycleStart(c){return new Date(EPOCH+c*WEEK);}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
 function fmt(d){return d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});}
 function fmtShort(d){return d.toLocaleDateString(undefined,{month:"short",day:"numeric"});}
 
@@ -202,12 +205,13 @@ var ANGLES=[
 /* Six posting days across a fortnight: Tue and Thu of week one, Mon, Wed and
    Fri of week two — spaced so nothing lands on a weekend. */
 var SLOTS=[
- {d:1, label:"Week one · Tuesday",   ch:"LinkedIn"},
- {d:3, label:"Week one · Thursday",  ch:"Instagram"},
- {d:7, label:"Week two · Monday",    ch:"LinkedIn"},
- {d:9, label:"Week two · Wednesday", ch:"Email list"},
- {d:11,label:"Week two · Friday",    ch:"Instagram"},
- {d:12,label:"Week two · Saturday",  ch:"LinkedIn"}
+ {d:0, label:"Monday",    ch:"LinkedIn"},
+ {d:1, label:"Tuesday",   ch:"Instagram"},
+ {d:2, label:"Wednesday", ch:"LinkedIn"},
+ {d:3, label:"Thursday",  ch:"Instagram"},
+ {d:4, label:"Friday",    ch:"LinkedIn"},
+ {d:5, label:"Saturday",  ch:"Instagram"},
+ {d:6, label:"Sunday",    ch:"LinkedIn"}
 ];
 
 /* The same cycle always draws the same angles, and stepping the offset walks
@@ -220,15 +224,15 @@ function anglesFor(cycle,offset){
 }
 
 var CYCLE=cycleNow();
-var KEY="hirth_content_v1_"+CYCLE;
+var KEY="hirth_content_w1_"+CYCLE;
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){return {};}}
 function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
 
 function render(){
  var st=load(), off=st.offset||0, edits=st.edits||{};
- var start=cycleStart(CYCLE), end=addDays(start,13), next=addDays(start,14);
+ var start=cycleStart(CYCLE), end=addDays(start,6), next=addDays(start,7);
  $("cycleLab").textContent=fmtShort(start)+" – "+fmtShort(end);
- $("nextLab").textContent="next set on "+fmt(next);
+ $("nextLab").textContent="next seven land "+fmt(next)+", 7am";
  var picks=anglesFor(CYCLE,off);
 
  $("posts").innerHTML=picks.map(function(a,i){
@@ -295,8 +299,8 @@ $("copyAll").onclick=function(){
 $("printBtn").onclick=function(){window.print();};
 
 render();
-/* Left open across midnight on a changeover day, the page should turn over on
-   its own rather than showing a fortnight that has ended. */
+/* Left open through Monday 7am, the page should turn over on its own rather
+   than showing a week that has ended. */
 setInterval(function(){ if(cycleNow()!==CYCLE)location.reload(); },60000);
 })();
 </script>
